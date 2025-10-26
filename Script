@@ -1,0 +1,119 @@
+-- Wolware Script GUI with Teleport to Spawn
+-- Place this in StarterPlayer > StarterPlayerScripts as a LocalScript
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "WolwareScript"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create main frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 150)
+frame.Position = UDim2.new(0.5, -125, 0.5, -75)
+frame.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+frame.BorderColor3 = Color3.fromRGB(255, 0, 0)
+frame.Parent = screenGui
+frame.Active = true
+frame.Draggable = true
+
+-- Create title
+local title = Instance.new("TextLabel")
+title.Text = "Wolware Script"
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(255, 150, 150)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 22
+title.Parent = frame
+
+-- Create close button
+local closeButton = Instance.new("TextButton")
+closeButton.Text = "X"
+closeButton.Size = UDim2.new(0, 30, 0, 30)
+closeButton.Position = UDim2.new(1, -35, 0, 5)
+closeButton.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+closeButton.TextColor3 = Color3.fromRGB(255, 100, 100)
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.TextSize = 20
+closeButton.Parent = frame
+
+closeButton.MouseButton1Click:Connect(function()
+	screenGui:Destroy()
+end)
+
+-- Create Instant Steal button
+local instantButton = Instance.new("TextButton")
+instantButton.Text = "Instant Steal"
+instantButton.Size = UDim2.new(0.8, 0, 0, 40)
+instantButton.Position = UDim2.new(0.1, 0, 0.5, -20)
+instantButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+instantButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+instantButton.Font = Enum.Font.SourceSansBold
+instantButton.TextSize = 20
+instantButton.Parent = frame
+
+-- Cooldown variables
+local cooldownTime = 3
+local onCooldown = false
+
+-- Function to teleport player to spawn
+local function teleportToSpawn()
+	if onCooldown then
+		instantButton.Text = "On Cooldown..."
+		return
+	end
+	
+	local character = player.Character
+	if not character then return end
+	
+	local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+	if not humanoidRootPart then return end
+	
+	-- Start cooldown
+	onCooldown = true
+	instantButton.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+	instantButton.Text = "Teleporting..."
+	
+	-- Find the spawn location
+	local spawnLocation = workspace:FindFirstChildOfClass("SpawnLocation")
+	
+	if spawnLocation then
+		humanoidRootPart.CFrame = spawnLocation.CFrame + Vector3.new(0, 5, 0)
+	else
+		humanoidRootPart.CFrame = CFrame.new(0, 50, 0)
+	end
+	
+	print("Teleported to spawn!")
+	
+	-- Cooldown timer
+	for i = cooldownTime, 1, -1 do
+		instantButton.Text = "Cooldown: " .. i .. "s"
+		wait(1)
+	end
+	
+	-- Reset button
+	onCooldown = false
+	instantButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+	instantButton.Text = "Instant Steal"
+end
+
+-- Button click event
+instantButton.MouseButton1Click:Connect(function()
+	teleportToSpawn()
+end)
+
+-- Hover effect
+instantButton.MouseEnter:Connect(function()
+	if not onCooldown then
+		instantButton.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+	end
+end)
+
+instantButton.MouseLeave:Connect(function()
+	if not onCooldown then
+		instantButton.BackgroundColor3 = Color3.fromRGB(120, 0, 0)
+	end
+end)
